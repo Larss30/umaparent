@@ -2,11 +2,11 @@ import copy
 
 import pytest
 
-from app.scoring.config import load_profiles, load_styles, norm
+from app.scoring.config import load_profiles, load_styles, load_uniques, norm
 from app.scoring.engine import apply_style, blocked_reason, checklists, score_all, score_parent
 from app.scoring.models import Parent, Spark, SparkBlock
 
-PROFILE = load_profiles()["aries-cup"]
+PROFILE = load_profiles()["pisces-cup"]
 PACE = load_styles()["pace-chaser"]
 STYLED = apply_style(PROFILE, PACE)
 
@@ -60,12 +60,12 @@ def test_apply_style_does_not_mutate_base_profile():
 
 def test_event_checklist_adds_event_skills_to_style_skills():
     cl = checklists("pace-chaser")
-    assert "Medium Corners \u25cb" in cl["aries-cup"]["tiers"]["S"]
+    assert "Medium Corners \u25cb" in cl["pisces-cup"]["tiers"]["S"]
     assert "Medium Corners \u25cb" not in cl["generic"]["tiers"]["S"]
-    assert "Right-Handed \u25cb" in cl["aries-cup"]["tiers"]["A"]
+    assert "Right-Handed \u25cb" in cl["pisces-cup"]["tiers"]["A"]
     assert "Nimble Navigator" in cl["generic"]["tiers"]["S"]
-    assert "Nimble Navigator" in cl["aries-cup"]["tiers"]["S"]
-    assert "Left-Handed \u25cb" in cl["aries-cup"]["tiers"]["Z"]
+    assert "Nimble Navigator" in cl["pisces-cup"]["tiers"]["S"]
+    assert "Left-Handed \u25cb" in cl["pisces-cup"]["tiers"]["Z"]
 
 
 def test_each_style_has_its_own_global_skills():
@@ -76,14 +76,15 @@ def test_each_style_has_its_own_global_skills():
 
 def test_checklists_without_style_only_have_event_skills():
     cl = checklists(None)
-    names = {n for tier in cl["generic"]["tiers"].values() for n in tier}
+    uniques = {u["name"] for u in load_uniques()}               # unique skills are listed on every board too
+    names = {n for tier in cl["generic"]["tiers"].values() for n in tier} - uniques
     assert names <= {"Speed", "Stamina", "Power", "Guts", "Wit", "Turf", "Dirt", "Sprint", "Mile",
                      "Medium", "Long", "Front Runner", "Pace Chaser", "Late Surger", "End Closer"}
-    assert "Medium Corners \u25cb" in cl["aries-cup"]["tiers"]["S"]
+    assert "Medium Corners \u25cb" in cl["pisces-cup"]["tiers"]["S"]
 
 
 def test_tier_letters_set_the_weights():
-    skills = load_profiles()["aries-cup"]["white"]["skills"]
+    skills = load_profiles()["pisces-cup"]["white"]["skills"]
     assert skills[norm("Right-Handed \u25cb")] == 0.8
     assert skills[norm("Left-Handed \u25cb")] == 0.0
 
@@ -98,7 +99,7 @@ def test_event_tier_wins_over_style_tier():
 def test_score_all_with_style_adds_label():
     out = score_all(parent(white("Uma Stan"), style="pace-chaser"))
     assert "Pace Chaser" in out["events"][0]["label"]
-    assert out["events"][0]["profile_label"] == "Aries Cup"
+    assert out["events"][0]["profile_label"] == "Pisces Cup (CM23)"
     assert out["events"][0]["style_label"] == "Pace Chaser"
     assert score_all(parent(white("Uma Stan")))["events"][0]["style_label"] is None
 
@@ -126,5 +127,5 @@ def test_ramp_up_and_risky_business_stay_in_the_good_tier_for_every_style():
 def test_event_layer_can_demote_a_style_skill_for_one_track():
     cl = checklists("end-closer")
     assert "Straightaway Spurt" in cl["generic"]["tiers"]["S"]
-    assert "Straightaway Spurt" in cl["aries-cup"]["tiers"]["D"]
-    assert "Straightaway Spurt" not in cl["aries-cup"]["tiers"]["S"]
+    assert "Straightaway Spurt" in cl["pisces-cup"]["tiers"]["D"]
+    assert "Straightaway Spurt" not in cl["pisces-cup"]["tiers"]["S"]

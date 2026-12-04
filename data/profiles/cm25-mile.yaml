@@ -1,0 +1,33 @@
+# Champions Meeting 25: MILE. Tokyo, Turf, 1600m (Mile), Left. Season, weather and ground are not announced yet, so they are
+# left unset (unknown never blocks a skill). Late race starts at 1067 m on the long final straight and the last spurt at 1333 m,
+# so corner accelerations are poor and last-straight skills are strong (Gemini/Cancer Cup guides, same course).
+# 'tiers' = event-specific skills; the EVENT's tier wins over the running style's.
+id: cm25-mile
+label: "MILE (CM25)"
+number: 25
+window: "not announced"
+status: researched-draft
+race:
+  course: Tokyo
+  surface: turf
+  distance_m: 1600
+  category: mile
+  direction: left
+  spurt_start: straight
+tiers:
+  S: ["Mile Corners ○", "Mile Straightaways ○"]
+  A: ["Left-Handed ○", "Tokyo Racecourse ○", "Standard Distance ○"]
+  Z: ["Right-Handed ○", "Non-Standard Distance ○"]
+blue_tiers:
+  S: ["Speed", "Power"]
+  A: ["Wit"]
+  B: ["Stamina", "Guts"]
+pink_tiers:
+  S: ["Turf", "Mile"]
+  C: ["Front Runner", "Pace Chaser", "Late Surger", "End Closer"]
+  Z: ["Dirt", "Sprint", "Medium", "Long"]
+category_weights: {blue: 0.25, pink: 0.20, green: 0.10, white: 0.45, affinity: 0.15}
+block_weights: {self: 1.0, grandparent_1: 0.5, grandparent_2: 0.5}
+targets: {blue: 6.0, pink: 6.0, green: 2.0, white: 12.0, affinity: 150.0}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
+white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

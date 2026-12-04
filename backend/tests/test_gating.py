@@ -2,7 +2,7 @@ from app.scoring.config import load_profiles, load_skills, load_styles
 from app.scoring.engine import apply_style, blocked_reason, checklists, score_all, score_parent
 from app.scoring.models import Parent, Spark, SparkBlock
 
-ARIES = load_profiles()["aries-cup"]
+ARIES = load_profiles()["pisces-cup"]
 GENERIC = load_profiles()["generic"]
 KEYS = {"style": {"front-runner", "pace-chaser", "late-surger", "end-closer"},
         "distance": {"sprint", "mile", "medium", "long"}, "surface": {"dirt", "turf"},
@@ -57,7 +57,7 @@ def test_unknown_conditions_never_block():
 
 def test_gate_beats_user_weights_until_auto_zero_is_off():
     name = skill_named("Left-Handed")
-    tuned = {"aries-cup": {name: 1.0}}
+    tuned = {"pisces-cup": {name: 1.0}}
     assert score_all(parent(name, context_weights=tuned))["events"][0]["categories"]["white"] == 0
     off = score_all(parent(name, context_weights=tuned, auto_zero=False))
     assert off["events"][0]["categories"]["white"] > 0
@@ -72,10 +72,10 @@ def test_blocked_skills_are_reported_with_a_reason():
 
 
 def test_checklist_moves_blocked_skills_to_the_zero_tier():
-    cl = checklists(None)["aries-cup"]
+    cl = checklists(None)["pisces-cup"]
     assert any(b["name"] == "Left-Handed \u25cb" for b in cl["blocked"])
     assert "Left-Handed \u25cb" in cl["tiers"]["Z"]
-    assert checklists(None, auto_zero=False)["aries-cup"]["blocked"] == []
+    assert checklists(None, auto_zero=False)["pisces-cup"]["blocked"] == []
 
 
 def test_standard_distance_skills_follow_the_race_length():

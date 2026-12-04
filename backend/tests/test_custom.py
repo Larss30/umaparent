@@ -6,7 +6,7 @@ from app.scoring.config import load_profiles
 from app.scoring.engine import apply_custom, default_skill_weights, score_all, score_parent
 from app.scoring.models import Parent, Spark, SparkBlock
 
-PROFILE = load_profiles()["aries-cup"]
+PROFILE = load_profiles()["pisces-cup"]
 
 
 def parent(*sparks, **kw):
@@ -58,7 +58,7 @@ def test_default_skill_weights_keep_display_names():
 def test_context_weights_only_change_that_event():
     base = parent(Spark("white", "Obscure Skill", 2, "skill"))
     tuned = parent(Spark("white", "Obscure Skill", 2, "skill"),
-                   context_weights={"aries-cup": {"Obscure Skill": 1.0}})
+                   context_weights={"pisces-cup": {"Obscure Skill": 1.0}})
     a, b = score_all(base), score_all(tuned)
     assert b["events"][0]["categories"]["white"] > a["events"][0]["categories"]["white"]
     assert b["overall"]["categories"]["white"] == a["overall"]["categories"]["white"]
@@ -67,7 +67,7 @@ def test_context_weights_only_change_that_event():
 def test_null_context_weight_removes_the_event_weight():
     p = parent(Spark("white", "Medium Corners \u25cb", 3, "skill"))
     q = parent(Spark("white", "Medium Corners \u25cb", 3, "skill"),
-               context_weights={"aries-cup": {"Medium Corners \u25cb": None}})
+               context_weights={"pisces-cup": {"Medium Corners \u25cb": None}})
     assert score_all(q)["events"][0]["categories"]["white"] < score_all(p)["events"][0]["categories"]["white"]
 
 

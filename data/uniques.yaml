@@ -1,0 +1,191 @@
+# Unique skills (green sparks) by Champions Meeting value. DRAFT. Ranks: umareference skill sheet (CM column, data from Dec 2025);
+# style and track notes: that sheet's activation notes plus the uma.guide Pisces Cup (CM23) (CM12) guide.
+# rank: S essential, A ◎, B ◯, C situational, D △, Z never take (weights come from data/tiers.yaml).
+# styles: only these styles can use it (others get tier Z).  spurt: corner|straight = where the last spurt must start;
+# on a track with the other kind it drops two tiers.  events: per-event tier overrides, keyed by profile id.
+# Uniques not listed here use the profile's green default.
+- name: "Certain Victory"
+  rank: A
+  note: "strong and consistent"
+- name: "Sky-High Teio Step"
+  rank: A
+  styles: [pace-chaser, late-surger, end-closer]
+  note: "consistent; not for Front Runners"
+- name: "Triumphant Pulse"
+  rank: A
+  events: {pisces-cup: A}
+  note: "Game8 recommends the inherited version for every style"
+- name: "Behold Thine Emperor's Divine Might"
+  rank: A
+  styles: [pace-chaser, late-surger, end-closer]
+  note: "strong; not for Front Runners"
+- name: "Victoria por plancha ☆"
+  rank: A
+  spurt: straight
+  events: {cm25-mile: S}
+  note: "mostly consistent; a last-straight accel"
+- name: "Angling and Scheming"
+  rank: A
+  styles: [front-runner]
+  spurt: corner
+  events: {pisces-cup: S}
+  note: "strongest Front Runner accel when the spurt starts on a corner"
+- name: "Let's Pump Some Iron!"
+  rank: A
+  styles: [late-surger, end-closer]
+  spurt: corner
+  events: {pisces-cup: S}
+  note: "strong but needs a 6th-place position"
+- name: "Shooting for Victory!"
+  rank: A
+  styles: [pace-chaser, late-surger]
+  spurt: corner
+  note: "accel on the final corner"
+- name: "Shooting Star"
+  rank: B
+  note: "consistent but weak"
+- name: "The Duty of Dignity Calls"
+  rank: B
+  styles: [front-runner, pace-chaser]
+  note: "situational"
+- name: "This Dance Is for Vittoria!"
+  rank: B
+- name: "Blazing Pride"
+  rank: B
+  styles: [late-surger]
+  note: "situational for Late Surgers"
+- name: "∴win Q.E.D."
+  rank: B
+  styles: [front-runner]
+- name: "Flashy☆Landing"
+  rank: B
+  styles: [front-runner, pace-chaser]
+- name: "Nemesis"
+  rank: B
+  styles: [late-surger, end-closer]
+- name: "Shadow Break"
+  rank: B
+- name: "Lights of Vaudeville"
+  rank: B
+  note: "depends on the track"
+- name: "I Never Goof Up!"
+  rank: B
+- name: "Give Mummy a Hug ♡"
+  rank: B
+  spurt: straight
+  events: {cm25-mile: A}
+  note: "accel for tracks that spurt on the last straight"
+- name: "Arrows Whistle, Shadows Disperse"
+  rank: B
+- name: "Pop & Polish"
+  rank: B
+- name: "Festive Miracle"
+  rank: B
+  events: {pisces-cup: Z}
+  note: "Pisces Cup (CM23) guide: do NOT inherit it"
+- name: "Resplendent Red Ace"
+  rank: C
+- name: "SPARKLY☆STARDOM"
+  rank: C
+  styles: [front-runner]
+- name: "Flowery☆Maneuver"
+  rank: C
+  note: "track dependent"
+- name: "Moving Past, and Beyond"
+  rank: Z
+  styles: [late-surger, end-closer]
+  events: {pisces-cup: S}
+  note: "needs 5th-6th place; top pick for Late Surger and End Closer when the late race starts on Corner 3"
+- name: "U=ma2"
+  rank: Z
+  events: {pisces-cup: C}
+  note: "only worth it to trigger Christmas Oguri's unique"
+- name: "Red Shift/LP1211-M"
+  rank: Z
+  styles: [front-runner, pace-chaser]
+  note: "final corner and straight skills are delayed at Aries"
+- name: "Legacy of the Strong"
+  rank: D
+- name: "The View from the Lead Is Mine!"
+  rank: D
+  styles: [front-runner]
+- name: "Where There's a Will, There's a Way"
+  rank: D
+  styles: [pace-chaser, late-surger, end-closer]
+- name: "Blue Rose Closer"
+  rank: D
+- name: "Our Ticket to Win!"
+  rank: D
+- name: "#LookatCurren"
+  rank: D
+- name: "Eternal Moments"
+  rank: D
+  styles: [pace-chaser, late-surger, end-closer]
+- name: "You and Me! One-on-One!"
+  rank: D
+  styles: [late-surger, end-closer]
+  spurt: straight
+- name: "A Kiss for Courage"
+  rank: D
+- name: "Bountiful Harvest"
+  rank: D
+- name: "Chasing After You"
+  rank: D
+- name: "Presents from X"
+  rank: D
+- name: "Fairy Tale"
+  rank: D
+- name: "Pure Heart"
+  rank: D
+- name: "Superior Heal"
+  rank: D
+- name: "OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆"
+  rank: D
+- name: "Genius x Bakushin = Victory"
+  rank: D
+- name: "G00 1st. F∞;"
+  rank: D
+- name: "Anchors Aweigh!"
+  rank: Z
+  styles: [late-surger, end-closer]
+- name: "Just a Little Farther!"
+  rank: Z
+- name: "YUMMY☆SPEED!"
+  rank: Z
+- name: "KEEP IT REAL."
+  rank: Z
+  note: "mostly useless accel"
+- name: "Cut and Drive!"
+  rank: Z
+- name: "I See Victory in My Future!"
+  rank: Z
+- name: "Prideful King"
+  rank: Z
+- name: "A Princess Must Seize Victory!"
+  rank: Z
+- name: "Dancing in the Leaves"
+  rank: Z
+- name: "Condor's Fury"
+  rank: Z
+  styles: [late-surger, end-closer]
+- name: "Super-Duper Climax"
+  rank: Z
+- name: "Dazzl'n ♪ Diver"
+  rank: Z
+- name: "Every Rose Has Its Fangs"
+  rank: Z
+- name: "Operation Cacao"
+  rank: B
+  styles: [front-runner]
+  events: {pisces-cup: A}
+  note: "Front Runner velocity pick for the Pisces Cup"
+- name: "Bring on the Banquet!"
+  rank: B
+  styles: [front-runner, pace-chaser]
+  events: {pisces-cup: B, aries-cup: A}
+  note: "Kitasan Black's unique (guides call it Lavish Feast; assumed the same skill)"
+- name: "Louder! Tracen Cheer!"
+  rank: B
+  spurt: straight
+  events: {cm25-mile: A}
+  note: "last-straight skill for the Tokyo mile"

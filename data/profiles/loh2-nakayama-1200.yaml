@@ -1,0 +1,37 @@
+# League of Heroes #2. Nakayama, Turf, 1200m (Sprint), Right. The last spurt (1000 m) is on the 310 m final straight, as at
+# the Capricorn Cup (Chukyo 1200).
+# League of Heroes is a team event: three Umas run, all three must finish well, so consistency beats peak power.
+# Only the season is fixed; weather and ground are random each race, so those skills sit low and are never blocked.
+# Season is not confirmed, so it is left unset.
+# 'tiers' = event-specific skills; the EVENT's tier wins over the running style's.
+id: loh2
+label: "League of Heroes #2 (Nakayama 1200)"
+number: null
+window: "not announced"
+status: researched-draft
+race:
+  course: Nakayama
+  surface: turf
+  distance_m: 1200
+  category: sprint
+  direction: right
+  spurt_start: straight
+tiers:
+  S: ["Sprint Corners ○", "Sprint Straightaways ○"]
+  A: ["Right-Handed ○", "Nakayama Racecourse ○", "Standard Distance ○"]
+  D: ["Firm Conditions ○", "Wet Conditions ○", "Sunny Days ○", "Cloudy Days ○", "Rainy Days ○"]
+  Z: ["Left-Handed ○", "Non-Standard Distance ○"]
+blue_tiers:
+  S: ["Speed", "Power"]
+  A: ["Wit"]
+  B: ["Guts"]
+  C: ["Stamina"]
+pink_tiers:
+  S: ["Turf", "Sprint"]
+  C: ["Front Runner", "Pace Chaser", "Late Surger", "End Closer"]
+  Z: ["Dirt", "Mile", "Medium", "Long"]
+category_weights: {blue: 0.25, pink: 0.20, green: 0.10, white: 0.45, affinity: 0.15}
+block_weights: {self: 1.0, grandparent_1: 0.5, grandparent_2: 0.5}
+targets: {blue: 6.0, pink: 6.0, green: 2.0, white: 12.0, affinity: 150.0}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
+white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

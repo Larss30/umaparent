@@ -1,5 +1,6 @@
 """Combine several screenshots into one parent, removing duplicate sparks."""
 import difflib
+import re
 
 from ..scoring.config import norm
 from .match import alnum
@@ -67,9 +68,10 @@ def merge(results: list[dict]) -> dict:
     out = []
     for role, b in zip(ROLES, blocks):
         sparks = [s for s in (b["blue"], b["pink"], b["green"]) if s] + list(b["whites"].values())
-        out.append({"role": role, "sparks": sparks})
+        out.append({"role": role, "sparks": sparks, "character": (b["green"] or {}).get("owner")})   # whose unique skill it is
     checks = sum(s["check"] for blk in out for s in blk["sparks"])
     if checks:
         notes.append(f"{checks} spark{'s' if checks != 1 else ''} marked with an amber outline should be checked.")
-    parent = {"name": header.get("name", ""), "outfit": header.get("outfit"), "blocks": out}
+    own = re.match(r"^(.*) \((.*)\)$", out[0]["character"] or "")      # the parent's own unique skill names the trainee
+    parent = {"name": header.get("name") or (own.group(1) if own else ""), "outfit": header.get("outfit") or (own.group(2) if own else None), "blocks": out}
     return {"parent": parent, "notes": notes}

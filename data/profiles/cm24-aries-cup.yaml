@@ -1,0 +1,38 @@
+# Champions Meeting 24: Aries Cup (2nd run). Kyoto outer, Turf, 3200m (Long), Right, Spring, Sunny, Firm (GameTora).
+# Late race starts at 2133 m, last spurt at 2667 m. Stamina is the main requirement; recoveries and Long skills matter most.
+# spurt_start is left unset on purpose: GameTora's map puts the spurt inside the corner pair (2300-2797 m) while two guides say
+# it starts on a straight. Set it below once confirmed.
+# 'tiers' = event-specific skills; the EVENT's tier wins over the running style's.
+id: aries-cup
+label: "Aries Cup (CM24)"
+number: 24
+window: "late Dec 2026 to early Jan 2027 (estimated)"
+status: researched-draft
+race:
+  course: Kyoto
+  surface: turf
+  distance_m: 3200
+  category: long
+  direction: right
+  inner: false
+  season: spring
+  weather: sunny
+  ground: firm
+tiers:
+  S: ["Long Corners ○", "Long Straightaways ○"]
+  A: ["Right-Handed ○", "Spring Runner ○", "Kyoto Racecourse ○", "Standard Distance ○", "Firm Conditions ○", "Corner Recovery ○", "Straightaway Recovery", "Stamina to Spare", "Hydrate", "Preferred Position"]
+  D: ["Sunny Days ○"]
+  Z: ["Left-Handed ○", "Non-Standard Distance ○"]
+blue_tiers:
+  S: ["Speed", "Stamina"]
+  A: ["Power", "Wit"]
+  B: ["Guts"]
+pink_tiers:
+  S: ["Turf", "Long"]
+  C: ["Front Runner", "Pace Chaser", "Late Surger", "End Closer"]
+  Z: ["Dirt", "Sprint", "Mile", "Medium"]
+category_weights: {blue: 0.25, pink: 0.20, green: 0.10, white: 0.45, affinity: 0.15}
+block_weights: {self: 1.0, grandparent_1: 0.5, grandparent_2: 0.5}
+targets: {blue: 6.0, pink: 6.0, green: 2.0, white: 12.0, affinity: 150.0}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
+white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

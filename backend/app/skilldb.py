@@ -1,0 +1,107 @@
+"""Builds data/skills.json (what the app uses) from data/skills_source.json (the game's own skill list).
+
+    python -m app.skilldb          # rewrite data/skills.json
+
+Every entry keeps the game's skill id. Green sparks are the "Inherited Unique" versions of unique skills, so their id
+is the inherited id and `unique_id` is the trainee's own; `owner`, `character` and `outfit` say whose unique it is.
+Gold and negative skills are left out because they never appear as sparks. A unique skill with no inherited version in
+the game data keeps `id: null` but is still included, so a screenshot that shows it can still be matched.
+"""
+import json
+import re
+from pathlib import Path
+
+from .scoring.config import data_dir, norm
+
+STYLES = {"front runner": "front-runner", "pace chaser": "pace-chaser", "late surger": "late-surger", "end closer": "end-closer"}
+COURSES = "Tokyo|Nakayama|Hanshin|Kyoto|Chukyo|Sapporo|Hakodate|Fukushima|Niigata|Kokura|Oi|Kawasaki|Funabashi|Morioka"
+OWNER = re.compile(r"^\[(.+?)\]\s*(.+)$")
+
+
+def name_rules(name: str) -> dict:
+    """Conditions that the skill's own name states (course, direction, season, weather, ground, distance length)."""
+    base = re.sub(r"\s*[◎○]$", "", name)
+    for pattern, key, value in (
+        (rf"^({COURSES}) Racecourse$", "course", lambda m: m.group(1).lower()),
+        (r"^(Right|Left)-Handed$", "direction", lambda m: m.group(1).lower()),
+        (r"^(Spring|Summer|Fall|Winter) Runner$", "season", lambda m: m.group(1).lower()),
+        (r"^(Sunny|Cloudy|Rainy|Snowy) Days$", "weather", lambda m: m.group(1).lower()),
+    ):
+        m = re.match(pattern, base)
+        if m:
+            return {key: [value(m)]}
+    if base == "Firm Conditions":
+        return {"ground": ["firm"]}
+    if base == "Wet Conditions":
+        return {"ground": ["wet"]}
+    if base == "Standard Distance":
+        return {"standard": ["standard"]}
+    if base == "Non-Standard Distance":
+        return {"standard": ["non-standard"]}
+    return {}
+
+
+def source_block(r: dict) -> dict:
+    """Style, distance and surface exactly as the game data tags them (all must match)."""
+    block = {}
+    if r["running_style"] != "Any":
+        block["style"] = sorted(STYLES[s.strip().lower()] for s in r["running_style"].split(","))
+    dist = sorted(s.strip().lower() for s in r["race_distance"].split(",")) if r["race_distance"] != "Any" else []
+    if dist and len(dist) < 4:
+        block["distance"] = dist
+    if r["surface"] != "Any":
+        block["surface"] = [r["surface"].lower()]
+    return block
+
+
+def build(source: list[dict], extra: list[dict]) -> list[dict]:
+    whites: dict[str, dict] = {}
+    for r in source:
+        if r["skill_type"] != "White" or norm(r["skill_name"]) in whites:
+            continue
+        entry = {"id": r["skill_id"], "name": r["skill_name"], "type": "skill"}
+        block = {**name_rules(r["skill_name"]), **source_block(r)}
+        if block:
+            entry["requires"] = [block]
+        whites[norm(r["skill_name"])] = entry
+    out = list(whites.values())
+    for x in extra:                                   # race sparks and scenario sparks
+        entry = whites.get(norm(x["name"]))
+        if entry:
+            entry["type"] = x["type"]
+        else:
+            out.append({"id": None, "name": x["name"], "type": x["type"]})
+    inherited = {norm(r["skill_name"]): r for r in source if r["skill_type"] == "Inherited Unique"}
+    seen: set[str] = set()
+    for r in source:
+        k = norm(r["skill_name"])
+        if r["skill_type"] != "Unique" or k in seen:
+            continue
+        seen.add(k)
+        m = OWNER.match(r["character_owner"] or "")
+        inh = inherited.get(k)                        # the game has no inherited version for some, so their id stays empty
+        entry = {"id": inh["skill_id"] if inh else None, "unique_id": r["skill_id"], "name": r["skill_name"], "type": "unique",
+                 "owner": r["character_owner"], "character": m.group(2).strip() if m else r["character_owner"],
+                 "outfit": m.group(1).strip() if m else None}
+        block = source_block(r)
+        if block:
+            entry["requires"] = [block]
+        out.append(entry)
+    return sorted(out, key=lambda e: (e["type"], e["name"].lower()))
+
+
+def load_inputs(folder: Path | None = None) -> tuple[list[dict], list[dict]]:
+    folder = folder or data_dir()
+    return (json.loads((folder / "skills_source.json").read_text(encoding="utf-8")),
+            json.loads((folder / "skills_extra.json").read_text(encoding="utf-8")))
+
+
+def main() -> None:
+    folder = data_dir()
+    skills = build(*load_inputs(folder))
+    (folder / "skills.json").write_text(json.dumps(skills, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {len(skills)} skills to {folder / 'skills.json'}")
+
+
+if __name__ == "__main__":
+    main()

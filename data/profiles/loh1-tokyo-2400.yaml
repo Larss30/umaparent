@@ -1,0 +1,36 @@
+# League of Heroes #1. Tokyo, Turf, 2400m (Medium), Left. Late race starts at 1600 m (corner 3-4); the last spurt at 2000 m is on
+# the 526 m final straight (Tokyo's straight begins about 1874 m), so straight-spurt uniques fit.
+# League of Heroes is a team event: three Umas run, all three must finish well, so consistency beats peak power.
+# Only the season is fixed; weather and ground are random each race, so those skills sit low and are never blocked.
+# Season is not confirmed, so it is left unset.
+# 'tiers' = event-specific skills; the EVENT's tier wins over the running style's.
+id: loh1
+label: "League of Heroes #1 (Tokyo 2400)"
+number: null
+window: "not announced"
+status: researched-draft
+race:
+  course: Tokyo
+  surface: turf
+  distance_m: 2400
+  category: medium
+  direction: left
+  spurt_start: straight
+tiers:
+  S: ["Medium Corners ○", "Medium Straightaways ○"]
+  A: ["Left-Handed ○", "Tokyo Racecourse ○", "Standard Distance ○"]
+  D: ["Firm Conditions ○", "Wet Conditions ○", "Sunny Days ○", "Cloudy Days ○", "Rainy Days ○"]
+  Z: ["Right-Handed ○", "Non-Standard Distance ○"]
+blue_tiers:
+  S: ["Speed"]
+  A: ["Stamina", "Power", "Wit"]
+  B: ["Guts"]
+pink_tiers:
+  S: ["Turf", "Medium"]
+  C: ["Front Runner", "Pace Chaser", "Late Surger", "End Closer"]
+  Z: ["Dirt", "Sprint", "Mile", "Long"]
+category_weights: {blue: 0.25, pink: 0.20, green: 0.10, white: 0.45, affinity: 0.15}
+block_weights: {self: 1.0, grandparent_1: 0.5, grandparent_2: 0.5}
+targets: {blue: 6.0, pink: 6.0, green: 2.0, white: 12.0, affinity: 150.0}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
+white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

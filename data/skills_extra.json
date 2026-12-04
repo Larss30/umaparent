@@ -1,0 +1,114 @@
+[
+ {
+  "name": "Arima Kinen",
+  "type": "race"
+ },
+ {
+  "name": "Asahi Hai F.S.",
+  "type": "race"
+ },
+ {
+  "name": "Champions C.",
+  "type": "race"
+ },
+ {
+  "name": "J.D. Derby",
+  "type": "race"
+ },
+ {
+  "name": "Japan C.",
+  "type": "race"
+ },
+ {
+  "name": "Kikuka Sho",
+  "type": "race"
+ },
+ {
+  "name": "Mile Ch.",
+  "type": "race"
+ },
+ {
+  "name": "Osaka Hai",
+  "type": "race"
+ },
+ {
+  "name": "Queen Elizabeth II Cup",
+  "type": "race"
+ },
+ {
+  "name": "Satsuki Sho",
+  "type": "race"
+ },
+ {
+  "name": "Takarazuka Kinen",
+  "type": "race"
+ },
+ {
+  "name": "Tokyo Daishoten",
+  "type": "race"
+ },
+ {
+  "name": "Victoria Mile",
+  "type": "race"
+ },
+ {
+  "name": "Ignited Spirit SPD",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit STA",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit PWR",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit GUTS",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit WIT",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit: Power +",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit: Speed +",
+  "type": "scenario"
+ },
+ {
+  "name": "Ignited Spirit: Wit +",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Speed",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Stamina",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Power",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Guts",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Wit",
+  "type": "scenario"
+ },
+ {
+  "name": "Racing Spirit: Mood",
+  "type": "scenario"
+ },
+ {
+  "name": "Unity Cup",
+  "type": "scenario"
+ }
+]

@@ -1,6 +1,6 @@
 import copy
 
-from .config import load_affinity, load_profiles, load_races, load_ranks, load_requires, load_styles, load_tiers, norm
+from .config import load_affinity, load_profiles, load_races, load_uniques, load_ranks, load_requires, load_styles, load_tiers, norm
 from .models import KINDS, Parent, Spark
 from .ranks import grade_for, next_grade
 
@@ -28,7 +28,7 @@ def spark_weight(profile: dict, spark: Spark) -> float:
         return profile["pink"].get(n, 0.0)
     if spark.kind == "green":
         g = profile["green"]
-        return g["unique"].get(n, g["default"])
+        return g["unique"].get(n, profile["white"]["skills"].get(n, g["default"]))   # a style or event tier also counts
     w = profile["white"]
     explicit = w["skills"].get(n)       # named skills win for every white category
     if explicit is not None:
@@ -96,6 +96,30 @@ def apply_style(profile: dict, style: dict) -> dict:
     return p
 
 
+def unique_tier(entry: dict, profile: dict) -> str:
+    """Tier of a unique skill for this style and track: event override, then style, then track type."""
+    order = list(load_tiers())
+    style = profile.get("active_style")
+    if entry.get("styles") and style and style not in entry["styles"]:
+        return "Z"                                                   # this style cannot use it
+    override = (entry.get("events") or {}).get(profile.get("base_id"))
+    if override:
+        return override
+    tier, spurt = entry["rank"], (profile.get("race") or {}).get("spurt_start")
+    if entry.get("spurt") and spurt and entry["spurt"] != spurt and tier != "Z":
+        tier = order[min(order.index(tier) + 2, order.index("E"))]   # wrong kind of track: drops two tiers
+    return tier
+
+
+def apply_uniques(profile: dict) -> dict:
+    """Return a NEW profile with weights for the listed unique skills (explicit style/event tiers win)."""
+    p, tiers = copy.deepcopy(profile), load_tiers()
+    for e in load_uniques():
+        if e["_key"] not in p["white"]["skills"]:
+            p["green"]["unique"].setdefault(e["_key"], tiers[unique_tier(e, p)]["weight"])
+    return p
+
+
 def apply_custom(profile: dict, custom: dict) -> dict:
     """Return a NEW profile with the user's own skill weights (None removes a weight)."""
     p = copy.deepcopy(profile)
@@ -145,12 +169,15 @@ def checklists(style_id: str | None = None, auto_zero: bool = True) -> dict:
     for pid in [GENERIC_ID] + [i for i in profiles if i != GENERIC_ID]:
         p = profiles[pid]
         entries: dict[str, tuple[str, str]] = {}
+        pc_style = {**p, "active_style": style_id}
         sources = ([style["tiers"]] if style else []) + [
             p.get("tiers") or {}, p.get("blue_tiers") or {}, p.get("pink_tiers") or {}]
         for source in sources:
             for letter, skills in source.items():
                 for s in skills or []:
                     entries[norm(s)] = (letter, s)
+        for e in load_uniques():                    # unique skills (green sparks); explicit tiers above win
+            entries.setdefault(e["_key"], (unique_tier(e, pc_style), e["name"]))
         if style:                                   # mirror apply_style: only the chosen style's pink counts
             for n in ("Front Runner", "Pace Chaser", "Late Surger", "End Closer"):
                 entries[norm(n)] = ("S" if norm(n) == norm(style["aptitude"]) else "Z", n)
@@ -262,7 +289,7 @@ def score_all(parent: Parent, style_id: str | None = None) -> dict:
             raise ValueError(f"Unknown running style: {style_id}")
 
     def prepared(p: dict) -> dict:
-        return apply_overrides(apply_style(p, style) if style else p, parent)
+        return apply_overrides(apply_uniques(apply_style(p, style) if style else p), parent)
 
     overall_p = prepared(profiles[GENERIC_ID])
     event_ps = [prepared(p) for pid, p in profiles.items() if pid != GENERIC_ID]

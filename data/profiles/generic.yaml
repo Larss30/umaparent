@@ -16,5 +16,5 @@ blue_tiers:
 pink_tiers:
   B: [Turf, Dirt]
   C: [Sprint, Mile, Medium, Long, "Front Runner", "Pace Chaser", "Late Surger", "End Closer"]
-green: {default: 0.5, unique: {}}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
 white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

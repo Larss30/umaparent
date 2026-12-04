@@ -42,7 +42,7 @@ const RACES = [
 const TIERS = { S: ['Uma Stan'], A: [], B: [], C: [], D: [], E: [], F: [], Z: [] };
 const API = {
   '/api/races': { races: RACES, points_per_shared_g1: 3 },
-  '/api/skills': [{ id: null, name: 'Uma Stan', type: 'skill' }, { id: null, name: 'Now We\'re Cruisin\'!', type: 'unique' }],
+  '/api/skills': [{ id: null, name: 'Uma Stan', type: 'skill' }, { id: 900341, name: 'Now We\'re Cruisin\'!', type: 'unique', owner: '[Edomurasaki] Inari One', character: 'Inari One', outfit: 'Edomurasaki' }],
   '/api/tiers': [{ id: 'S', weight: 1 }],
   '/api/styles': [{ id: 'pace-chaser', label: 'Pace Chaser' }],
 };
@@ -72,8 +72,16 @@ setTimeout(() => {                      // let the fetch callbacks (races, skill
   run('PANES.forEach(p => drawWins(p.pane)); changed();', 'draw G1 pickers');
   run('PANES[0].pane.wins.add("arima-kinen"); drawWins(PANES[0].pane); changed(); collect(false); collect(true);', 'wins + collect');
   run('renderTiers();', 'render checklist board');
-  run('render({overall: ' + JSON.stringify(result) + ', events: [' + JSON.stringify({ ...result, profile: 'aries-cup:pace-chaser', profile_label: 'Aries Cup', style_label: 'Pace Chaser' }) + '], important: []});', 'render results');
+  run('render({overall: ' + JSON.stringify(result) + ', events: [' + JSON.stringify({ ...result, profile: 'pisces-cup:pace-chaser', profile_label: 'Pisces Cup (CM23)', style_label: 'Pace Chaser' }) + '], important: []});', 'render results');
   run('say("ok");', 'say');
+  try {
+    const assert = require('assert'), b0 = vm.runInContext('PANES[0].pane', ctx);
+    b0.green.inp.value = "Now We're Cruisin'!"; vm.runInContext('updOwner(PANES[0].pane, true)', ctx);
+    assert.strictEqual(b0.ch.value, 'Inari One (Edomurasaki)');
+    assert.strictEqual(b0.green.cap.textContent, 'Unique skill of [Edomurasaki] Inari One');
+    b0.ch.value = 'My own name'; vm.runInContext('updOwner(PANES[0].pane, true)', ctx);
+    assert.strictEqual(b0.ch.value, 'My own name');                       // never overwrites what you typed
+  } catch (e) { errors.push('unique owner flow: ' + (e && e.stack || e)); }
   try {
     const assert = require('assert'), panes = vm.runInContext('PANES', ctx), clickable = (root, text) => walk(root, n => n.__tag === 'button' && n.textContent === text)[0];
     const [p0, p1] = [panes[0].pane, panes[1].pane];
