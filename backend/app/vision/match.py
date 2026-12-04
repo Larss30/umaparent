@@ -69,8 +69,15 @@ def match_vocab(raw: str, vocab: list[str]) -> tuple[str, bool]:
     return name, score >= 0.85
 
 
+def owner_label(entry: dict) -> str | None:
+    """"Character (Outfit)" for a unique skill, from the game data."""
+    if not entry.get("character"):
+        return None
+    return f"{entry['character']} ({entry['outfit']})" if entry.get("outfit") else entry["character"]
+
+
 def match_skill(raw: str, types: set[str]) -> dict:
-    """Match a white or green spark. Returns {name, category, sure, score}."""
+    """Match a white or green spark. Returns {name, category, sure, score, skill_id, owner}."""
     base, _ = split_symbol(raw)
     key = alnum(base)
     pool = {k: {s: e for s, e in v.items() if e["type"] in types} for k, v in _index().items()}
@@ -79,10 +86,11 @@ def match_skill(raw: str, types: set[str]) -> dict:
     hit, ratio, clear = _closest(key, list(pool), cutoff) if key else (None, 0.0, False)
     if hit is None:
         cat = "race" if _RACE_WORDS.search(base) else "scenario" if ":" in base else "skill"
-        return {"name": clean(raw), "category": cat, "sure": False, "score": 0.0}
+        return {"name": clean(raw), "category": cat, "sure": False, "score": 0.0, "skill_id": None, "owner": None}
     variants = pool[hit]
     pick = variants.get("○") or variants.get("") or next(iter(variants.values()))
-    return {"name": pick["name"], "category": pick["type"], "sure": ratio >= min(cutoff, 0.8) and clear, "score": ratio}
+    return {"name": pick["name"], "category": pick["type"], "sure": ratio >= min(cutoff, 0.8) and clear, "score": ratio,
+            "skill_id": pick.get("id"), "owner": owner_label(pick)}
 
 
 def match_spark(kind: str, raw: str) -> dict:
@@ -91,6 +99,6 @@ def match_spark(kind: str, raw: str) -> dict:
         return {"kind": kind, "name": name, "sure": score >= 0.85, "score": score}
     if kind == "green":
         m = match_skill(raw, {"unique"})
-        return {"kind": "green", "name": m["name"], "sure": m["sure"], "score": m["score"]}
+        return {"kind": "green", "name": m["name"], "sure": m["sure"], "score": m["score"], "skill_id": m["skill_id"], "owner": m["owner"]}
     m = match_skill(raw, {"skill", "race", "scenario"})
-    return {"kind": "white", "name": m["name"], "category": m["category"], "sure": m["sure"], "score": m["score"]}
+    return {"kind": "white", "name": m["name"], "category": m["category"], "sure": m["sure"], "score": m["score"], "skill_id": m["skill_id"]}

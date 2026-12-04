@@ -88,6 +88,11 @@ def test_full_screenshot_reads_parent_and_both_grandparents():
     counts = (len(whites(own)), len(whites(gp1)), len(whites(gp2)))
     assert counts == (21, 17, 16), counts
     assert whites(gp2)["Pace Chaser Corners \u25cb"] == 3
+    assert [b["character"] for b in res["parent"]["blocks"]] == [
+        "Inari One (Edomurasaki)", "Gold City (Authentic / 1928)", "El Condor Pasa (El\u2606N\u00famero 1)"]
+    greens = [x for b in res["parent"]["blocks"] for x in b["sparks"] if x["kind"] == "green"]
+    assert all(isinstance(x["skill_id"], int) for x in greens)             # the game's id for each green spark
+    assert all(isinstance(x["skill_id"], int) for x in own["sparks"] if x["kind"] == "white" and x["category"] == "skill")
     flagged = [s["name"] for b in res["parent"]["blocks"] for s in b["sparks"] if s["check"]]
     assert not flagged, flagged
 

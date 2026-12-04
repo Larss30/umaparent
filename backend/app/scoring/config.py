@@ -49,6 +49,15 @@ def load_affinity() -> dict:
     return yaml.safe_load((data_dir() / "affinity.yaml").read_text(encoding="utf-8"))
 
 
+@lru_cache
+def load_uniques() -> list[dict]:
+    f = data_dir() / "uniques.yaml"
+    items = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
+    for e in items:
+        e["_key"] = norm(e["name"])
+    return items
+
+
 def tier_weights(tiers: dict | None) -> tuple[dict, dict]:
     """{letter: [skill names]} -> ({norm name: weight}, {norm name: display name})."""
     table, weights, names = load_tiers(), {}, {}
@@ -61,9 +70,12 @@ def tier_weights(tiers: dict | None) -> tuple[dict, dict]:
 
 @lru_cache
 def load_profiles() -> dict[str, dict]:
-    profiles = {}
+    profiles, files = {}, {}
     for f in sorted((data_dir() / "profiles").glob("*.yaml")):
         p = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if p["id"] in files:
+            raise ValueError(f"Two profile files use the same id '{p['id']}': {files[p['id']].name} and {f.name}. Delete the old one: copying a new version over the project does not remove files that were renamed.")
+        files[p["id"]] = f
         p["base_id"] = p["id"]
         p["blue"] = {**_norm_keys(p.get("blue")), **tier_weights(p.get("blue_tiers"))[0]}
         p["pink"] = {**_norm_keys(p.get("pink")), **tier_weights(p.get("pink_tiers"))[0]}
@@ -79,11 +91,14 @@ def load_profiles() -> dict[str, dict]:
 
 @lru_cache
 def load_styles() -> dict[str, dict]:
-    styles = {}
+    styles, files = {}, {}
     for f in sorted((data_dir() / "styles").glob("*.yaml")):
         if f.name.startswith("_"):
             continue
         s = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if s["id"] in files:
+            raise ValueError(f"Two style files use the same id '{s['id']}': {files[s['id']].name} and {f.name}. Delete the old one: copying a new version over the project does not remove files that were renamed.")
+        files[s["id"]] = f
         s["_weights"], s["_names"] = tier_weights(s["tiers"])
         styles[s["id"]] = s
     return styles

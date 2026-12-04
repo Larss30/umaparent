@@ -13,6 +13,8 @@ from .vision import ImageError, read_screenshots
 from .scoring.config import load_affinity, load_profiles, load_races, load_skills, load_styles, load_tiers
 from .scoring.engine import GENERIC_ID, checklists, default_skill_weights, score_all
 
+load_profiles(), load_styles()      # bad data files should stop the app at startup, not break the first request
+
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+psycopg://uma:uma@localhost:5432/umaparent"
 )

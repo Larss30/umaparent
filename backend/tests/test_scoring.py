@@ -3,7 +3,7 @@ from app.scoring.engine import score_all, score_parent
 from app.scoring.models import Parent, Spark, SparkBlock
 from app.scoring.ranks import grade_for, next_grade
 
-ARIES = load_profiles()["aries-cup"]
+ARIES = load_profiles()["pisces-cup"]
 
 
 def parent(*blocks):
@@ -83,4 +83,4 @@ def test_affinity_is_optional_and_raises_score():
 def test_score_all_returns_overall_and_events():
     out = score_all(parent(block("self", Spark("blue", "Speed", 2))))
     assert out["overall"]["profile"] == "generic"
-    assert any(e["profile"] == "aries-cup" for e in out["events"])
+    assert any(e["profile"] == "pisces-cup" for e in out["events"])

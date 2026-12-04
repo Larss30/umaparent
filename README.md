@@ -33,9 +33,21 @@ by name in the browser and loaded into any block later. Race affinity = shared u
 and each grandparent, 3 points each (data/affinity.yaml, community-sourced), added to the affinity number you enter.
 
 ## Skill research (Nov 2026)
-Style lists in data/styles and the Aries Cup event layer were rebuilt from umareference (CM skill ranks and CM guide),
+Style lists in data/styles and the Pisces Cup (CM23) event layer were rebuilt from umareference (CM skill ranks and CM guide),
 uma.guide (CM guides, race mechanics), game8 and games.gg. CM ranks map to tiers: essential S, ◎ A, ◯ B, situational C,
 take-only-with-spare-SP D, never-take Z. Sources disagree in places (for example Groundwork), so treat the lists as drafts.
+
+## Skill data
+`data/skills_source.json` is the game's own skill list (ids, types, owners, style/distance/surface tags) and is the source
+of truth. `python -m app.skilldb` (run from backend/) regenerates `data/skills.json`; a test fails if they drift apart.
+Green sparks carry their trainee (`owner`, `character`, `outfit`), and the page and screenshot reader use it to fill the
+character name. `data/uniques.yaml` rates each unique skill (rank, usable styles, spurt type, per-event overrides).
+
+## Events
+Five upcoming events are profiled in data/profiles (researched Nov 2026): CM23 Pisces Cup (Nakayama 2000), CM24 Aries Cup
+(Kyoto 3200), CM25 MILE (Tokyo 1600), League of Heroes #1 (Tokyo 2400) and #2 (Nakayama 1200). League of Heroes is a team
+event with random weather and ground, so those profiles leave them unset. `race.spurt_start` (corner or straight) drives the
+unique-skill tiers; CM24 leaves it unset because the sources disagree.
 
 ## Roadmap
 1. Scaffold, Docker Compose, CI  (done)

@@ -170,6 +170,7 @@ details.tier.zero .tbadge{background:var(--white);color:#fff}
 .wsave{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .wsave input{width:190px}
 .wsave select{width:auto;max-width:190px}
+.srow .owner{grid-column:2 / -1;font-size:.72rem;color:var(--muted);line-height:1.2}
 footer{max-width:1240px;margin:0 auto;padding:0 20px 28px;color:var(--muted);font-size:.82rem}
 </style>
 </head>
@@ -275,8 +276,8 @@ function pickRow(kind, options){
 }
 function greenRow(){
   const row = el('div','srow'), inp = el('input'), stars = Stars();
-  inp.placeholder = 'Search or type unique skill'; inp.setAttribute('aria-label','green spark'); inp.setAttribute('list','dl-unique');
-  row.append(el('span','dot green'), inp, stars); return {row, inp, stars};
+  inp.placeholder = 'Search or type unique skill'; inp.setAttribute('aria-label','green spark'); inp.setAttribute('list','dl-unique'); inp.className = 'gin';
+  const cap = el('small','owner'); row.append(el('span','dot green'), inp, stars, cap); return {row, inp, stars, cap};
 }
 function wrow(name = '', st = 1, pin = false, cat = 'skill', check = false){
   const w = el('div','wrow'), n = el('input'), s = Stars(st), p = el('button','icon pinbtn','\u2691'), x = el('button','icon','\u00d7');
@@ -294,7 +295,7 @@ function buildBlock(role){
   const [, title, sub] = ROLES.find(r => r[0] === role);
   const b = el('section'); b.className = 'block'; b.dataset.role = role;
   const hd = el('div','bhead'); hd.append(el('strong', null, title), el('span','sub', sub));
-  const ch = el('input','char'); ch.placeholder = 'Character (optional)'; ch.setAttribute('aria-label','character');
+  const ch = el('input','char'); b.ch = ch; ch.placeholder = 'Character (optional)'; ch.setAttribute('aria-label','character');
   b.blue = pickRow('blue', BLUES); b.pink = pickRow('pink', PINKS); b.green = greenRow();
   const core = el('div','core'); core.append(b.blue.row, b.pink.row, b.green.row);
   const cols = el('div','cols'); b.lists = {}; b.counts = {};
@@ -323,7 +324,8 @@ function changed(){
   PANES.forEach(p => {
     const b = p.pane; let n = 0;
     COLS.forEach(([cat]) => { const c = [...b.lists[cat].querySelectorAll('.wrow')].filter(w => w.f.n.value.trim()).length; b.counts[cat].textContent = c; n += c; });
-    p.t2.textContent = b.querySelector('.char').value.trim() || 'No character yet';
+    updOwner(b, false);
+    p.t2.textContent = b.ch.value.trim() || 'No character yet';
     [[b.blue.sel.value, b.blue.stars.v], [b.pink.sel.value, b.pink.stars.v], [b.green.inp.value.trim(), b.green.stars.v]]
       .forEach(([v, st], i) => p.dots[i].classList.toggle('on', !!(v && st)));
     p.wc.textContent = n + ' white \u00b7 ' + b.wins.size + ' G1';
@@ -341,13 +343,14 @@ function refreshHot(){
   });
   document.querySelectorAll('.block').forEach(b => b.green.inp.classList.toggle('custom', unknown(norm(b.green.inp.value))));
 }
-$('#panes').addEventListener('input', e => { const r = e.target.closest('.srow'); if (r) r.classList.remove('check'); changed(); });
+$('#panes').addEventListener('input', e => { const r = e.target.closest('.srow'); if (r) r.classList.remove('check');
+  const blk = e.target.closest('.block'); if (blk && e.target.classList.contains('gin')) updOwner(blk, true); changed(); });
 $('#panes').addEventListener('click', changed);
 
 function clearAll(){
   ['name','outfit','aff','afftarget'].forEach(i => $('#' + i).value = ''); $('#style').value = '';
   document.querySelectorAll('.block').forEach(b => {
-    b.querySelector('.char').value = ''; b.blue.sel.value = ''; b.pink.sel.value = ''; b.green.inp.value = '';
+    b.ch.value = ''; b.blue.sel.value = ''; b.pink.sel.value = ''; b.green.inp.value = '';
     [b.blue.stars, b.pink.stars, b.green.stars].forEach(s => { s.v = 0; s.draw(); });
     Object.values(b.lists).forEach(l => l.replaceChildren());
   });
@@ -366,9 +369,9 @@ function fill(d){
   $('#aff').value = d.affinity ?? ''; $('#afftarget').value = d.affinity_target || '';
   d.blocks.forEach(blk => {
     const b = document.querySelector('.block[data-role="' + blk.role + '"]'); if (!b) return;
-    b.querySelector('.char').value = blk.character || '';
+    b.ch.value = blk.character || '';
     b.wins = new Set(blk.g1_wins || []); drawWins(b);
-    setPick(b.blue, blk.sparks, 'blue'); setPick(b.pink, blk.sparks, 'pink'); setPick(b.green, blk.sparks, 'green');
+    setPick(b.blue, blk.sparks, 'blue'); setPick(b.pink, blk.sparks, 'pink'); setPick(b.green, blk.sparks, 'green'); updOwner(b, true);
     blk.sparks.filter(s => s.kind === 'white').forEach(s => { const c = b.lists[s.category] ? s.category : 'skill'; b.lists[c].append(wrow(s.name, s.stars, !!s.pinned, c, !!s.check)); });
   });
   loadChecklists(); changed();
@@ -377,10 +380,11 @@ function collect(exp){
   const blocks = [...document.querySelectorAll('.block')].map(b => {
     const sparks = [];
     [['blue', b.blue], ['pink', b.pink]].forEach(([k, r]) => { if (r.sel.value && r.stars.v) sparks.push({kind:k, name:r.sel.value, stars:r.stars.v}); });
-    if (b.green.inp.value.trim() && b.green.stars.v) sparks.push({kind:'green', name:b.green.inp.value.trim(), stars:b.green.stars.v});
+    if (b.green.inp.value.trim() && b.green.stars.v){ const gs = {kind:'green', name:b.green.inp.value.trim(), stars:b.green.stars.v}, ge = SKMAP.get(norm(gs.name));
+      if (exp && ge && ge.id != null) gs.skill_id = ge.id; sparks.push(gs); }
     COLS.forEach(([cat]) => b.lists[cat].querySelectorAll('.wrow').forEach(w => {
       if (w.f.n.value.trim() && w.f.s.v){ const sp = {kind:'white', name:w.f.n.value.trim(), stars:w.f.s.v, category:cat}; if (exp && w.pin) sp.pinned = true; const e = SKMAP.get(norm(sp.name)); if (exp && e && e.id != null) sp.skill_id = e.id; sparks.push(sp); } }));
-    return {role:b.dataset.role, character:b.querySelector('.char').value.trim() || null, sparks, g1_wins:[...b.wins]};
+    return {role:b.dataset.role, character:b.ch.value.trim() || null, sparks, g1_wins:[...b.wins]};
   });
   const aff = $('#aff').value;
   const d = {name:$('#name').value.trim() || 'Untitled parent', outfit:$('#outfit').value.trim() || null,
@@ -396,6 +400,14 @@ function collect(exp){
   }
   if (!exp) d.auto_zero = T.zero !== false;
   return d;
+}
+
+/* ---------- unique skills know their trainee ---------- */
+const ownerLabel = e => e.character ? e.character + (e.outfit ? ' (' + e.outfit + ')' : '') : '';
+function updOwner(b, autofill){
+  const e = SKMAP.get(norm(b.green.inp.value.trim()));
+  b.green.cap.textContent = e && e.owner ? 'Unique skill of ' + e.owner : '';
+  if (autofill && e && e.owner && !b.ch.value.trim()) b.ch.value = ownerLabel(e);
 }
 
 /* ---------- G1 wins ---------- */
@@ -443,7 +455,7 @@ function savePanel(b){
   const refill = () => { const keep = sel.value; sel.replaceChildren(new Option('Saved Umas\u2026', '')); savedWins().forEach(x => sel.append(new Option(x.name + ' (' + x.wins.length + ')', x.id))); sel.value = keep; };
   const refillAll = () => PANES.forEach(p => p.pane.refillSaved && p.pane.refillSaved());
   sv.onclick = () => {
-    const name = nm.value.trim() || b.querySelector('.char').value.trim() || (b.dataset.role === 'self' ? $('#name').value.trim() : '');
+    const name = nm.value.trim() || b.ch.value.trim() || (b.dataset.role === 'self' ? $('#name').value.trim() : '');
     if (!name) return say('Give these wins a name first, for example the Uma\u2019s name.', true);
     if (!b.wins.size) return say('Pick at least one race first.', true);
     const list = savedWins(), i = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
@@ -576,6 +588,7 @@ function card(key, name, tier, p, why){
   [['-','Unrated'], ...TIERS.map(t => [t, tn(t)])].forEach(([v, t]) => s.append(new Option(t, v)));
   s.value = tier || '-'; s.onchange = () => setTier(CTX, key, name, s.value);
   if (why){ c.classList.add('locked'); c.title = 'Can\u2019t trigger here: ' + why; }
+  const se = SKMAP.get(key); if (se && se.owner && !why) c.title = 'Unique skill of ' + se.owner;
   c.append(el('span', null, name), icons(p && p.blocks), s); return c;
 }
 const KORDER = {blue:0, pink:1, green:2, white:3};
@@ -657,7 +670,7 @@ function tierChips(ctxId){
 function loadSkillLists(list){
   SKILLS = list; SKMAP = new Map(list.map(x => [norm(x.name), x]));
   const mk = (id, items) => { let d = document.getElementById(id); if (!d){ d = el('datalist'); d.id = id; document.body.append(d); }
-    d.replaceChildren(); items.forEach(x => d.append(new Option(x.name))); };
+    d.replaceChildren(); items.forEach(x => { const o = new Option(x.name); if (x.owner) o.label = x.owner; d.append(o); }); };
   ['skill','race','scenario','unique'].forEach(t => mk('dl-' + t, list.filter(x => x.type === t)));
   mk('dl-all', list); changed();
 }

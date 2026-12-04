@@ -1,11 +1,12 @@
-# Champions Meeting: Aries Cup. DRAFT. Race conditions per a GosuGamers report: Nakayama, Turf, 2000m (Medium),
-# Right/Inner, Spring, Sunny, Firm.
+# Champions Meeting 23: Pisces Cup (2nd run), the first CM of Grandmasters. Nakayama, Turf, 2000m (Medium), Right/Inner,
+# Spring, Sunny, Firm. Late race starts on Corner 3; last spurt starts inside the final corner.
 # 'tiers' = event-specific skills. They are added to the running style's tiers, and where both
 # list a skill the EVENT's tier wins. Tier weights live in data/tiers.yaml.
-id: aries-cup
-label: Aries Cup
-number: 23   # uma.guide runs this track as CM12 (Apr 2026) and again at CM23
-status: draft
+id: pisces-cup
+label: Pisces Cup (CM23)
+number: 23
+window: "Dec 2026 (estimated); the same track was CM12, the Aries Cup, in April 2026"
+status: researched-draft
 race:
   course: Nakayama
   surface: turf
@@ -16,6 +17,7 @@ race:
   season: spring
   weather: sunny
   ground: firm
+  spurt_start: corner    # the late race starts on Corner 3 (uma.guide), so corner accels work
 # Event layer, researched Nov 2026 (uma.guide Aries Cup guide + umareference ranks). The late race starts on Corner 3,
 # so corner accelerations work and final-straight skills do not. Conditional stat skills: Right-Handed, Spring Runner,
 # Racecourse and Standard Distance rank high; ground is decent; weather (Guts) is low. 2000 m is a standard distance.
@@ -37,5 +39,5 @@ pink_tiers:
   S: [Turf, Medium]
   C: ["Front Runner", "Pace Chaser", "Late Surger", "End Closer"]   # style pinks only help if you run that style
   Z: [Dirt, Sprint, Mile, Long]
-green: {default: 0.5, unique: {}}
+green: {default: 0.3, unique: {}}   # uniques not in data/uniques.yaml
 white: {skill_default: 0.15, race_default: 0.05, scenario_default: 0.1, skills: {}, races: {}}

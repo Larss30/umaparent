@@ -36,7 +36,7 @@ def test_styles_checklists_tiers_and_skills_endpoints():
     assert [t["id"] for t in client.get("/api/tiers").json()][-1] == "Z"
     assert any(s["name"] == "Nimble Navigator" for s in client.get("/api/skills").json())
     body = {"name": "x", "style": "pace-chaser",
-            "context_weights": {"aries-cup": {"Uma Stan": 1.0, "Old Skill": None}},
+            "context_weights": {"pisces-cup": {"Uma Stan": 1.0, "Old Skill": None}},
             "custom_blue": {"Guts": 1.0},
             "blocks": [{"role": "self", "sparks": [
                 {"kind": "white", "name": "Uma Stan", "stars": 2, "category": "skill", "skill_id": 1}]}]}
@@ -68,7 +68,7 @@ def test_auto_zero_flag_and_checklist_param():
         {"kind": "white", "name": "Long Corners \u25cb", "stars": 2, "category": "skill"}]}]}
     assert client.post("/api/score", json=body).status_code == 200
     cl = client.get("/api/checklists?auto_zero=false").json()
-    assert cl["aries-cup"]["blocked"] == []
+    assert cl["pisces-cup"]["blocked"] == []
 
 
 def test_read_screenshots_rejects_junk_and_too_many_files():
