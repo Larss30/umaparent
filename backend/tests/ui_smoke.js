@@ -33,7 +33,9 @@ const walk = (n, f, out = []) => {
   return out;
 };
 const store = new Map();
-const doc = { createElement: (t) => node(t), querySelector: () => node('q'), querySelectorAll: () => [], addEventListener() {}, body: node('body') };
+const byId = new Map();
+const doc = { createElement: (t) => node(t), querySelector: () => node('q'), querySelectorAll: () => [], addEventListener() {}, body: node('body'),
+  getElementById: (id) => byId.get(id) || null };
 const RACES = [
   { id: 'arima-kinen', name: 'Arima Kinen', category: 'long', surface: 'turf', slots: ['classic-late-dec', 'senior-late-dec'], aliases: [] },
   { id: 'japan-cup', name: 'Japan Cup', category: 'medium', surface: 'turf', slots: ['classic-late-nov'], aliases: ['Japan C.'] },
@@ -42,27 +44,28 @@ const RACES = [
 const TIERS = { S: ['Uma Stan'], A: [], B: [], C: [], D: [], E: [], F: [], Z: [] };
 const API = {
   '/api/races': { races: RACES, points_per_shared_g1: 3 },
-  '/api/skills': [{ id: null, name: 'Uma Stan', type: 'skill' }, { id: 900341, name: 'Now We\'re Cruisin\'!', type: 'unique', owner: '[Edomurasaki] Inari One', character: 'Inari One', outfit: 'Edomurasaki' }],
+  '/api/skills': [{ id: null, name: 'Uma Stan', type: 'skill' }, { id: 900341, name: 'Now We\'re Cruisin\'!', type: 'unique', owner: '[Edomurasaki] Inari One', character: 'Inari One', outfit: 'Edomurasaki' }, { id: 900011, name: 'KEEP IT REAL.', type: 'unique', owner: '[Authentic / 1928] Gold City', character: 'Gold City', outfit: 'Authentic / 1928' }, { id: null, name: 'Test Second Outfit', type: 'unique', owner: '[Second Outfit] Gold City', character: 'Gold City', outfit: 'Second Outfit' }],
   '/api/tiers': [{ id: 'S', weight: 1 }],
   '/api/styles': [{ id: 'pace-chaser', label: 'Pace Chaser' }],
 };
 const ctx = vm.createContext({
   document: doc, localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); } }, console,
   window: { matchMedia: () => ({ matches: false }) },
-  fetch: async (url) => {
+  __api: (url) => {
     const key = String(url).split('?')[0];
-    const body = key === '/api/checklists' ? { generic: { label: 'Overall', tiers: TIERS, blocked: [] } } : (API[key] || {});
-    return { ok: true, json: async () => body };
+    return key === '/api/checklists' ? { generic: { label: 'Overall', tiers: TIERS, blocked: [] } } : (API[key] || {});
   },
   Option: function () { return stub(); }, FormData: function () { return stub(); },
   Blob: function () { return stub(); }, URL: { createObjectURL: () => '', revokeObjectURL() {} },
   confirm: () => true, setTimeout, URLSearchParams,
 });
+vm.runInContext('globalThis.fetch = async (url) => { const body = __api(String(url)); return { ok: true, json: async () => body }; };', ctx);
 // a swallowed `.catch(() => {})` must still be reported
 vm.runInContext('const __e = []; const __c = Promise.prototype.catch; Promise.prototype.catch = function (f) { return this.then(undefined, e => { __e.push(e); return f && f(e); }); };', ctx);
 const run = (code, label) => { try { vm.runInContext(code, ctx); } catch (e) { errors.push(label + ': ' + (e && e.stack || e)); } };
 
 run(js, 'page load');
+run('var __say = say, __sayErrors = []; say = (m, bad) => { if (bad) __sayErrors.push(m); return __say(m, bad); };', 'watch say');
 const result = {
   profile: 'generic', label: 'Overall', profile_label: 'Overall', style_label: null, score: 50, grade: 'B',
   next_grade: { grade: 'B+', at: 55, needed: 5 }, categories: { blue: 10, pink: 10, green: 10, white: 10 },
@@ -82,6 +85,27 @@ setTimeout(() => {                      // let the fetch callbacks (races, skill
     b0.ch.value = 'My own name'; vm.runInContext('updOwner(PANES[0].pane, true)', ctx);
     assert.strictEqual(b0.ch.value, 'My own name');                       // never overwrites what you typed
   } catch (e) { errors.push('unique owner flow: ' + (e && e.stack || e)); }
+  try {
+    const assert = require('assert'), b0 = vm.runInContext('PANES[0].pane', ctx), run2 = (c) => vm.runInContext(c, ctx);
+    assert.strictEqual(run2('TRAINEE_BY_LABEL.size'), 3);
+    b0.ch.value = ''; b0.green.inp.value = 'KEEP IT REAL.'; run2('updOwner(PANES[0].pane, true)');
+    assert.strictEqual(b0.ch.value, 'Gold City (Authentic / 1928)');                       // skill -> trainee
+    b0.green.inp.value = "Now We're Cruisin'!"; run2('updOwner(PANES[0].pane, true)');
+    assert.strictEqual(b0.ch.value, 'Inari One (Edomurasaki)');                            // a different skill replaces a picked trainee
+    b0.ch.value = 'Gold City (Authentic / 1928)'; run2('syncFromTrainee(PANES[0].pane, false)');
+    assert.strictEqual(b0.green.inp.value, 'KEEP IT REAL.');                                // trainee -> skill
+    assert.strictEqual(b0.green.cap.textContent, 'Unique skill of [Authentic / 1928] Gold City');
+    b0.ch.value = 'Inari One'; run2('syncFromTrainee(PANES[0].pane, false)');
+    assert.strictEqual(b0.green.inp.value, 'KEEP IT REAL.');                                // half a name is not enough while typing
+    run2('syncFromTrainee(PANES[0].pane, true)');
+    assert.strictEqual(b0.green.inp.value, "Now We're Cruisin'!");                          // ...but a finished, unique one is
+    assert.strictEqual(b0.ch.value, 'Inari One (Edomurasaki)');
+    b0.ch.value = 'Gold City'; run2('syncFromTrainee(PANES[0].pane, true)');
+    assert.strictEqual(b0.green.inp.value, "Now We're Cruisin'!");                          // two outfits: it will not guess
+    b0.ch.value = 'My own name'; b0.green.inp.value = 'KEEP IT REAL.'; run2('updOwner(PANES[0].pane, true)');
+    assert.strictEqual(b0.ch.value, 'My own name');                                         // never overwrites what you typed
+    b0.ch.value = ''; b0.green.inp.value = '';
+  } catch (e) { errors.push('trainee <-> unique skill flow: ' + (e && e.stack || e)); }
   try {
     const assert = require('assert'), panes = vm.runInContext('PANES', ctx), clickable = (root, text) => walk(root, n => n.__tag === 'button' && n.textContent === text)[0];
     const [p0, p1] = [panes[0].pane, panes[1].pane];
@@ -103,6 +127,7 @@ setTimeout(() => {                      // let the fetch callbacks (races, skill
     assert.strictEqual(p1.wins.size, 0);
   } catch (e) { errors.push('G1 save/load flow: ' + (e && e.stack || e)); }
   run('clearAll();', 'clear');
+  try { vm.runInContext('__sayErrors', ctx).forEach(m => errors.push('the page showed an error message: ' + m)); } catch (e) { /* none */ }
   try { vm.runInContext('__e', ctx).forEach(e => errors.push('swallowed promise error: ' + (e && e.stack || e))); } catch (e) { /* none */ }
   if (errors.length) { console.error('UI smoke test FAILED:\n' + errors.join('\n\n')); process.exit(1); }
   console.log('UI smoke test passed');

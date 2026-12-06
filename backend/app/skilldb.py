@@ -9,7 +9,10 @@ the game data keeps `id: null` but is still included, so a screenshot that shows
 """
 import json
 import re
+import sys
 from pathlib import Path
+
+import yaml
 
 from .scoring.config import data_dir, norm
 
@@ -96,11 +99,69 @@ def load_inputs(folder: Path | None = None) -> tuple[list[dict], list[dict]]:
             json.loads((folder / "skills_extra.json").read_text(encoding="utf-8")))
 
 
+def diff(old: list[dict], new: list[dict]) -> dict:
+    """What an update changed. Skills are matched by game id (race and scenario sparks by name)."""
+    def key(e):
+        return ("id", e["id"]) if e["id"] is not None else ("name", norm(e["name"]))
+    o, n = {key(e): e for e in old}, {key(e): e for e in new}
+    both = n.keys() & o.keys()
+    rest = lambda e: {k: v for k, v in e.items() if k != "name"}          # noqa: E731
+    return {"added": sorted(n[k]["name"] for k in n.keys() - o.keys()),
+            "removed": sorted(o[k]["name"] for k in o.keys() - n.keys()),
+            "renamed": sorted(f"{o[k]['name']} -> {n[k]['name']}" for k in both if o[k]["name"] != n[k]["name"]),
+            "changed": sorted(n[k]["name"] for k in both if rest(o[k]) != rest(n[k]))}
+
+
+def problems(skills: list[dict], folder: Path) -> dict:
+    """Things an update can break: skills our own files name that no longer exist, and unique skills nobody has rated."""
+    known = {norm(e["name"]) for e in skills}
+    wanted: dict[str, tuple[str, list[str]]] = {}                        # normalised name -> (name as written, files)
+
+    def want(name: str, where: str) -> None:
+        shown, places = wanted.setdefault(norm(name), (name, []))
+        if where not in places:
+            places.append(where)
+
+    for kind in ("styles", "profiles"):
+        for f in sorted((folder / kind).glob("*.yaml")):
+            if not f.name.startswith("_"):
+                for names in (yaml.safe_load(f.read_text(encoding="utf-8")).get("tiers") or {}).values():
+                    for name in names or []:
+                        want(name, f"{kind}/{f.name}")
+    rated = set()
+    uniques = folder / "uniques.yaml"
+    for u in (yaml.safe_load(uniques.read_text(encoding="utf-8")) or []) if uniques.exists() else []:
+        want(u["name"], "uniques.yaml")
+        rated.add(norm(u["name"]))
+    missing = [f"{shown} (in {', '.join(places[:3])}{', ...' if len(places) > 3 else ''})"
+               for k, (shown, places) in wanted.items() if k not in known]
+    return {"missing": sorted(missing),
+            "unrated_uniques": sorted(e["name"] for e in skills if e["type"] == "unique" and norm(e["name"]) not in rated)}
+
+
+def _show(label: str, items: list[str], limit: int = 12) -> None:
+    if items:
+        more = f" ... and {len(items) - limit} more" if len(items) > limit else ""
+        print(f"{label} ({len(items)}): " + "; ".join(items[:limit]) + more)
+
+
 def main() -> None:
     folder = data_dir()
-    skills = build(*load_inputs(folder))
-    (folder / "skills.json").write_text(json.dumps(skills, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"wrote {len(skills)} skills to {folder / 'skills.json'}")
+    target = folder / "skills.json"
+    old = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
+    new = build(*load_inputs(folder))
+    target.write_text(json.dumps(new, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {len(new)} skills to {target}")
+    changes = diff(old, new)
+    if not any(changes.values()):
+        print("no changes from the previous skills.json")
+    for label, items in changes.items():
+        _show(label, items)
+    issues = problems(new, folder)
+    _show("new or unrated unique skills (they use the green default until rated in data/uniques.yaml)", issues["unrated_uniques"])
+    if issues["missing"]:
+        _show("PROBLEM: named in your data files but missing from the skill list; fix the names or remove them", issues["missing"], 30)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

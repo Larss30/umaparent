@@ -49,6 +49,16 @@ Five upcoming events are profiled in data/profiles (researched Nov 2026): CM23 P
 event with random weather and ground, so those profiles leave them unset. `race.spurt_start` (corner or straight) drives the
 unique-skill tiers; CM24 leaves it unset because the sources disagree.
 
+## Updating the skill list after a game update
+1. Replace `data/skills_source.json` with the new export (same format: a list of objects with skill_id, skill_name,
+   skill_type, character_owner, race_distance, running_style, surface).
+2. Regenerate the database (no app needed; the container mounts data read-only, so run it like this):
+       docker run --rm -v "%cd%:/work" -w /work/backend python:3.12-slim sh -c "pip install -q PyYAML==6.0.* && python -m app.skilldb"
+3. Read the summary it prints: what was added, removed, renamed or changed, which unique skills are not rated yet, and
+   any PROBLEM line (a skill that your style, event or uniques files name but the new list no longer has; fix or remove it).
+4. Run the tests, commit, then `docker compose restart api`.
+Race and scenario sparks live in `data/skills_extra.json` and unique-skill ratings in `data/uniques.yaml`; both are manual.
+
 ## Roadmap
 1. Scaffold, Docker Compose, CI  (done)
 2. Scoring engine, YAML profiles, rank ladder  <- you are here
