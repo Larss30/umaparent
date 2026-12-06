@@ -255,7 +255,7 @@ if (!T || !T.w || T.cards) T = {use:true};
 T.w = Object.assign({}, DW, T.w || {}); T.w.Z = 0; T.over = T.over || {}; T.names = T.names || {};
 if (T.use === undefined) T.use = true; if (T.zero === undefined) T.zero = true;
 const tn = t => T.names[t] || (t === 'Z' ? '0' : t);
-let important = new Set(), imported = [], SKILLS = [], SKMAP = new Map();
+let important = new Set(), imported = [], SKILLS = [], SKMAP = new Map(), TRAINEE_BY_LABEL = new Map(), TRAINEE_BY_CHAR = new Map();
 const saveT = () => store.set('uma-tiers', T);
 function say(msg, bad){ ['#msg', '#bmsg'].forEach(id => { const m = $(id); m.textContent = msg; m.className = 'muted' + (bad ? ' err' : ''); }); }
 
@@ -295,7 +295,7 @@ function buildBlock(role){
   const [, title, sub] = ROLES.find(r => r[0] === role);
   const b = el('section'); b.className = 'block'; b.dataset.role = role;
   const hd = el('div','bhead'); hd.append(el('strong', null, title), el('span','sub', sub));
-  const ch = el('input','char'); b.ch = ch; ch.placeholder = 'Character (optional)'; ch.setAttribute('aria-label','character');
+  const ch = el('input','char'); b.ch = ch; ch.setAttribute('list','dl-trainee'); ch.title = 'Pick a trainee to fill in their unique skill'; ch.placeholder = 'Trainee or character (optional)'; ch.setAttribute('aria-label','character');
   b.blue = pickRow('blue', BLUES); b.pink = pickRow('pink', PINKS); b.green = greenRow();
   const core = el('div','core'); core.append(b.blue.row, b.pink.row, b.green.row);
   const cols = el('div','cols'); b.lists = {}; b.counts = {};
@@ -344,7 +344,10 @@ function refreshHot(){
   document.querySelectorAll('.block').forEach(b => b.green.inp.classList.toggle('custom', unknown(norm(b.green.inp.value))));
 }
 $('#panes').addEventListener('input', e => { const r = e.target.closest('.srow'); if (r) r.classList.remove('check');
-  const blk = e.target.closest('.block'); if (blk && e.target.classList.contains('gin')) updOwner(blk, true); changed(); });
+  const blk = e.target.closest('.block'); if (blk && e.target.classList.contains('gin')) updOwner(blk, true);
+  if (blk && e.target.classList.contains('char')) syncFromTrainee(blk, false);
+  changed(); });
+$('#panes').addEventListener('change', e => { const blk = e.target.closest('.block'); if (blk && e.target.classList.contains('char')) syncFromTrainee(blk, true); });
 $('#panes').addEventListener('click', changed);
 
 function clearAll(){
@@ -407,7 +410,15 @@ const ownerLabel = e => e.character ? e.character + (e.outfit ? ' (' + e.outfit 
 function updOwner(b, autofill){
   const e = SKMAP.get(norm(b.green.inp.value.trim()));
   b.green.cap.textContent = e && e.owner ? 'Unique skill of ' + e.owner : '';
-  if (autofill && e && e.owner && !b.ch.value.trim()) b.ch.value = ownerLabel(e);
+  const cur = b.ch.value.trim();      // fill the trainee in, unless you typed your own name for this Uma
+  if (autofill && e && e.owner && (!cur || TRAINEE_BY_LABEL.has(norm(cur)))) b.ch.value = ownerLabel(e);
+}
+function syncFromTrainee(b, loose){     // a trainee was picked: fill in their unique skill
+  const v = norm(b.ch.value.trim()); if (!v) return;
+  let e = TRAINEE_BY_LABEL.get(v);
+  if (!e && loose){ const c = TRAINEE_BY_CHAR.get(v); if (c && c.length === 1) e = c[0]; }   // only when there is no other outfit to confuse
+  if (!e || norm(b.green.inp.value.trim()) === norm(e.name)) return;
+  b.green.inp.value = e.name; b.ch.value = ownerLabel(e); updOwner(b, false); changed();
 }
 
 /* ---------- G1 wins ---------- */
@@ -672,6 +683,14 @@ function loadSkillLists(list){
   const mk = (id, items) => { let d = document.getElementById(id); if (!d){ d = el('datalist'); d.id = id; document.body.append(d); }
     d.replaceChildren(); items.forEach(x => { const o = new Option(x.name); if (x.owner) o.label = x.owner; d.append(o); }); };
   ['skill','race','scenario','unique'].forEach(t => mk('dl-' + t, list.filter(x => x.type === t)));
+  TRAINEE_BY_LABEL = new Map(); TRAINEE_BY_CHAR = new Map();           // trainees, from the unique skills' owners
+  list.filter(x => x.type === 'unique' && x.owner).sort((a, b) => (a.id == null) - (b.id == null)).forEach(x => {   // inheritable skills first
+    const k = norm(ownerLabel(x)), c = norm(x.character);
+    if (!TRAINEE_BY_LABEL.has(k)) TRAINEE_BY_LABEL.set(k, x);
+    const same = TRAINEE_BY_CHAR.get(c) || []; if (!same.some(y => ownerLabel(y) === ownerLabel(x))) TRAINEE_BY_CHAR.set(c, [...same, x]);
+  });
+  { let d = document.getElementById('dl-trainee'); if (!d){ d = el('datalist'); d.id = 'dl-trainee'; document.body.append(d); } d.replaceChildren();
+    TRAINEE_BY_LABEL.forEach(x => { const o = new Option(ownerLabel(x)); o.label = x.name; d.append(o); }); }
   mk('dl-all', list); changed();
 }
 
